@@ -50,7 +50,7 @@ export default defineConfig((/* ctx */) => {
 
       // rebuildCache: true, // rebuilds Vite/linter/etc cache on startup
 
-      publicPath: '/apps/dragonbane/',
+      publicPath: process.env.PUBLIC_PATH || '/apps/dragonbane/',
       // analyze: true,
       // env: {},
       // rawDefine: {}
