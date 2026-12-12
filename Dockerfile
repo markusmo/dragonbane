@@ -7,10 +7,11 @@ ARG QUASAR_MODE=spa
 ENV PUBLIC_PATH=${PUBLIC_PATH}
 
 COPY package.json package-lock.json ./
-RUN npm ci
+RUN npm ci --ignore-scripts
 
 COPY . .
-RUN if [ "$QUASAR_MODE" = "pwa" ]; then \
+RUN npx quasar prepare && \
+    if [ "$QUASAR_MODE" = "pwa" ]; then \
       npm --prefix src-pwa install --no-audit --no-fund; \
     fi && \
     npx quasar build -m "${QUASAR_MODE}" && \
