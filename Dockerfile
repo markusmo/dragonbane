@@ -1,6 +1,4 @@
-# syntax=docker/dockerfile:1
-
-FROM node:24-alpine AS builder
+FROM docker.io/library/node:24-alpine AS builder
 
 WORKDIR /app
 
@@ -18,14 +16,16 @@ RUN if [ "$QUASAR_MODE" = "pwa" ]; then \
     npx quasar build -m "${QUASAR_MODE}" && \
     mv "/app/dist/${QUASAR_MODE}" /app/dist/out
 
-FROM nginx:alpine AS runtime
+FROM docker.io/nginxinc/nginx-unprivileged:alpine AS runtime
 
 ENV PORT=8080
 
-COPY --from=builder /app/dist/out /usr/share/nginx/html
-COPY docker/nginx.conf.template /etc/nginx/templates/default.conf.template
+USER 0
+COPY --from=builder --chown=101:0 /app/dist/out /usr/share/nginx/html
+COPY --chown=101:0 docker/nginx.conf.template /etc/nginx/templates/default.conf.template
+RUN chgrp -R 0 /etc/nginx/conf.d /var/cache/nginx /var/log/nginx && \
+    chmod -R g=u /etc/nginx/conf.d /var/cache/nginx /var/log/nginx && \
+    chmod -R a+rX /usr/share/nginx/html
+USER 101
 
 EXPOSE 8080
-
-HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \
-  CMD wget -q -O /dev/null "http://127.0.0.1:${PORT}/healthz" || exit 1

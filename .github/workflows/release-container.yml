@@ -102,13 +102,13 @@ jobs:
           body: |
             ## Container Image
 
-            Pull from GitHub Container Registry:
+            Pull from GitHub Container Registry (Docker / Podman):
             ```bash
             docker pull ${{ steps.vars.outputs.image_name }}:${{ steps.vars.outputs.tag }}
             docker run -d -p 8080:8080 ${{ steps.vars.outputs.image_name }}:${{ steps.vars.outputs.tag }}
             ```
 
-            Or load the attached `linux/amd64` archive:
+            Or load the attached `linux/amd64` archive (`docker load` / `podman load`):
             ```bash
             docker load -i ${{ steps.archive.outputs.file }}
             docker run -d -p 8080:8080 ${{ steps.vars.outputs.image_name }}:${{ steps.vars.outputs.tag }}
