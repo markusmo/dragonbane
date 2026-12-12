@@ -15,3 +15,9 @@
   3. Used fully-qualified `docker.io/...` base images and omitted BuildKit-only `# syntax=` and non-OCI `HEALTHCHECK` directives so the image builds cleanly with Podman/Buildah as well as Docker.
   4. Added `.github/workflows/release-container.yml` to push multi-arch images (`linux/amd64`, `linux/arm64`) to GHCR and attach a `linux/amd64` `docker save` archive to a GitHub Release on `v*` tags or manual dispatch.
 - **Consequences**: Zero-config deployment on DigitalOcean App Platform and similar hosts while preserving existing `deploy.sh` behavior.
+
+## ADR 003: Dependency & TypeScript Config Cleanup
+
+- **Context**: `.npmrc` contained pnpm-only options (`shamefully-hoist`, `strict-peer-dependencies`), and `package.json` still listed legacy `electron-packager@17.1.2` alongside `@electron/packager@20.3.0`, pulling in deprecated transitive packages (`inflight`, `lodash.get`, `glob@7`, `boolean`, `rcedit`). Pruning those orphaned root packages also exposed `src-pwa/*.ts` failing root `vue-tsc` checks when `src-pwa/node_modules` is not installed.
+- **Decision**: Removed `.npmrc` and `electron-packager`, excluded `./../src-pwa` from root `.quasar/tsconfig.json` via `extendTsConfig` in `quasar.config.ts`, and set `"exclude": []` in `src-pwa/tsconfig.json` so ESLint's project service still resolves `src-pwa` files.
+- **Consequences**: `npm install`, `npm run lint`, and `npm run build` succeed cleanly on fresh installs without npm config or deprecation warnings.

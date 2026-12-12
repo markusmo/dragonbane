@@ -40,7 +40,9 @@ export default defineConfig((/* ctx */) => {
       typescript: {
         strict: true,
         vueShim: true,
-        // extendTsConfig (tsConfig) {}
+        extendTsConfig(tsConfig) {
+          tsConfig.exclude?.push('./../src-pwa');
+        },
       },
 
       vueRouterMode: 'hash', // available values: 'hash', 'history'
