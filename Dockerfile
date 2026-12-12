@@ -1,4 +1,6 @@
-FROM docker.io/library/node:24-alpine AS builder
+ARG NODE_VERSION=24
+
+FROM docker.io/library/node:${NODE_VERSION}-alpine AS builder
 
 WORKDIR /app
 

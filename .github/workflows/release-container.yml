@@ -23,7 +23,13 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Resolve image name and release tag
+      - name: Set up Node.js from .nvmrc
+        id: setup_node
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: '.nvmrc'
+
+      - name: Resolve image name, release tag, and Node major version
         id: vars
         run: |
           IMAGE_NAME="ghcr.io/$(echo '${{ github.repository }}' | tr '[:upper:]' '[:lower:]')"
@@ -35,8 +41,10 @@ jobs:
             PKG_VERSION="$(node -p "require('./package.json').version")"
             TAG="v${PKG_VERSION}"
           fi
+          NODE_MAJOR="$(echo '${{ steps.setup_node.outputs.node-version }}' | sed 's/^v//' | cut -d. -f1)"
           echo "image_name=${IMAGE_NAME}" >> "${GITHUB_OUTPUT}"
           echo "tag=${TAG}" >> "${GITHUB_OUTPUT}"
+          echo "node_major=${NODE_MAJOR}" >> "${GITHUB_OUTPUT}"
 
       - name: Set up QEMU
         uses: docker/setup-qemu-action@v3
@@ -68,6 +76,8 @@ jobs:
           push: true
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
+          build-args: |
+            NODE_VERSION=${{ steps.vars.outputs.node_major }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
@@ -79,6 +89,8 @@ jobs:
           load: true
           tags: ${{ steps.vars.outputs.image_name }}:${{ steps.vars.outputs.tag }}
           labels: ${{ steps.meta.outputs.labels }}
+          build-args: |
+            NODE_VERSION=${{ steps.vars.outputs.node_major }}
           cache-from: type=gha
 
       - name: Save container image archive
