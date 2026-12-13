@@ -4,6 +4,7 @@ dist
 .quasar
 .git
 .github
+.do
 .gitignore
 .agents
 docs

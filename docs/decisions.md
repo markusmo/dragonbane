@@ -21,3 +21,9 @@
 - **Context**: `.npmrc` contained pnpm-only options (`shamefully-hoist`, `strict-peer-dependencies`), and `package.json` still listed legacy `electron-packager@17.1.2` alongside `@electron/packager@20.3.0`, pulling in deprecated transitive packages (`inflight`, `lodash.get`, `glob@7`, `boolean`, `rcedit`). Pruning those orphaned root packages also exposed `src-pwa/*.ts` failing root `vue-tsc` checks when `src-pwa/node_modules` is not installed.
 - **Decision**: Removed `.npmrc` and `electron-packager`, excluded `./../src-pwa` from root `.quasar/tsconfig.json` via `extendTsConfig` in `quasar.config.ts`, and set `"exclude": []` in `src-pwa/tsconfig.json` so ESLint's project service still resolves `src-pwa` files.
 - **Consequences**: `npm install`, `npm run lint`, and `npm run build` succeed cleanly on fresh installs without npm config or deprecation warnings.
+
+## ADR 004: DigitalOcean App Platform Static Site Deployment
+
+- **Context**: The app is a client-only SPA (`localStorage` persistence via `pinia-plugin-persistedstate`) targeting `dragonbane.mohanty.dev`.
+- **Decision**: Added `.do/app.yaml` (`static_sites`, `deploy_on_push: false`, `PUBLIC_PATH=/`, `output_dir: dist/spa`) and `.github/workflows/deploy-static.yml` triggered on `v*` tags and `workflow_dispatch` using `doctl`.
+- **Consequences**: Zero idle compute cost, fixed domain/TLS certificate preserving `localStorage`, and tag-gated deployments.
