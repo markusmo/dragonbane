@@ -25,5 +25,5 @@
 ## ADR 004: DigitalOcean App Platform Static Site Deployment
 
 - **Context**: The app is a client-only SPA (`localStorage` persistence via `pinia-plugin-persistedstate`) targeting `dragonbane.mohanty.dev`.
-- **Decision**: Added `.do/app.yaml` (`static_sites`, `deploy_on_push: false`, `PUBLIC_PATH=/`, `output_dir: dist/spa`) and `.github/workflows/deploy-static.yml` triggered on `v*` tags and `workflow_dispatch` using `doctl`.
+- **Decision**: Added `.do/app.yaml` (`static_sites`, `deploy_on_push: false`, `PUBLIC_PATH=/`, `output_dir: dist/spa`), `.github/workflows/deploy-static.yml` (triggered on `v*` tags, `workflow_dispatch`, and `workflow_call`), and `.github/workflows/release.yml` (creates a `v*` tag and calls `deploy-static.yml`).
 - **Consequences**: Zero idle compute cost, fixed domain/TLS certificate preserving `localStorage`, and tag-gated deployments.
