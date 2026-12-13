@@ -1,4 +1,5 @@
 name: dragonbane
+region: fra
 domains:
   - domain: dragonbane.mohanty.dev
     type: PRIMARY
